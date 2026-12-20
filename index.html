@@ -1,0 +1,346 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>PlayChat</title>  <style>  
+* {  
+  margin: 0;  
+  padding: 0;  
+  box-sizing: border-box;  
+  font-family: Arial, sans-serif;  
+}  
+  
+body {  
+  min-height: 100vh;  
+  background: linear-gradient(145deg,#10091c,#28103e,#130d24);  
+  color: white;  
+  display: flex;  
+  align-items: center;  
+  justify-content: center;  
+  padding: 20px;  
+}  
+  
+.container {  
+  width: 100%;  
+  max-width: 390px;  
+  padding: 30px 23px;  
+  background: rgba(255,255,255,.07);  
+  border: 1px solid #ffffff20;  
+  border-radius: 25px;  
+}  
+  
+.logo {  
+  text-align: center;  
+  font-size: 45px;  
+}  
+  
+h1 {  
+  text-align: center;  
+  color: #c77dff;  
+  font-size: 32px;  
+}  
+  
+.subtitle {  
+  text-align: center;  
+  color: #bbb;  
+  margin: 10px 0 30px;  
+  font-size: 13px;  
+}  
+  
+h2 { margin-bottom: 8px; }  
+  
+.description {  
+  color: #aaa;  
+  font-size: 13px;  
+  margin-bottom: 22px;  
+}  
+  
+label {  
+  display: block;  
+  font-size: 13px;  
+  margin: 15px 0 8px;  
+}  
+  
+input {  
+  width: 100%;  
+  padding: 15px;  
+  border: 1px solid #49335e;  
+  background: #21162e;  
+  color: white;  
+  border-radius: 12px;  
+  outline: none;  
+  font-size: 14px;  
+}  
+  
+input:focus { border-color: #c77dff; }  
+  
+.password-box { position: relative; }  
+  
+.password-box input { padding-right: 65px; }  
+  
+.show {  
+  position: absolute;  
+  right: 12px;  
+  top: 15px;  
+  color: #c77dff;  
+  background: none;  
+  border: none;  
+  cursor: pointer;  
+}  
+  
+.forgot {  
+  text-align: right;  
+  color: #c77dff;  
+  font-size: 13px;  
+  margin: 15px 0;  
+  cursor: pointer;  
+}  
+  
+.login {  
+  width: 100%;  
+  padding: 15px;  
+  border: none;  
+  border-radius: 12px;  
+  background: linear-gradient(90deg,#8c38d5,#c04cff);  
+  color: white;  
+  font-size: 16px;  
+  font-weight: bold;  
+  cursor: pointer;  
+  margin-top: 8px;  
+}  
+  
+.login:disabled {  
+  opacity: .6;  
+}  
+  
+.switch {  
+  text-align: center;  
+  margin-top: 23px;  
+  font-size: 13px;  
+  color: #bbb;  
+}  
+  
+.switch span {  
+  color: #c77dff;  
+  cursor: pointer;  
+  font-weight: bold;  
+}  
+  
+.hidden { display: none; }  
+  
+.message {  
+  font-size: 13px;  
+  color: #e4baff;  
+  margin-top: 14px;  
+  text-align: center;  
+  overflow-wrap: anywhere;  
+}  
+  
+.footer {  
+  text-align: center;  
+  font-size: 11px;  
+  color: #777;  
+  margin-top: 30px;  
+}  
+</style>  </head>  <body>  <div class="container">    <div class="logo">🎮</div>  
+  <h1>PlayChat</h1>  
+  <p class="subtitle">PLAY • CHAT • CONNECT</p>    <!-- LOGIN -->    <div id="loginPage">  
+    <h2>Welcome Back!</h2>  
+    <p class="description">Login to continue your adventure.</p>  <label>Email Address</label>  
+<input type="email" id="loginEmail"  
+  placeholder="Enter your email" autocomplete="email">  
+
+<label>Password</label>  
+<div class="password-box">  
+  <input type="password" id="loginPassword"  
+    placeholder="Enter password" autocomplete="current-password">  
+  <button class="show" type="button"  
+    onclick="togglePassword('loginPassword',this)">Show</button>  
+</div>  
+
+<p class="forgot" id="forgotBtn">Forgot Password?</p>  
+
+<button class="login" id="loginBtn">Login →</button>  
+
+<p class="switch">  
+  Don't have an account?  
+  <span onclick="showSignup()">Sign Up</span>  
+</p>
+
+  </div>    <!-- SIGNUP -->    <div id="signupPage" class="hidden">  
+    <h2>Create Account</h2>  
+    <p class="description">Join the PlayChat community!</p>  <label>Your Name</label>  
+<input type="text" id="name" placeholder="Enter your name"  
+  autocomplete="name">  
+
+<label>Email Address</label>  
+<input type="email" id="signupEmail"  
+  placeholder="Enter your email" autocomplete="email">  
+
+<label>Password</label>  
+<div class="password-box">  
+  <input type="password" id="signupPassword"  
+    placeholder="Minimum 6 characters" autocomplete="new-password">  
+  <button class="show" type="button"  
+    onclick="togglePassword('signupPassword',this)">Show</button>  
+</div>  
+
+<button class="login" id="signupBtn">Create Account →</button>  
+
+<p class="switch">  
+  Already have an account?  
+  <span onclick="showLogin()">Login</span>  
+</p>
+
+  </div>    <p class="message" id="message"></p>    <div class="footer">  
+    Your world. Your friends. Your games. 💜  
+  </div>  </div>  <script type="module">  
+  
+import { initializeApp }  
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";  
+  
+import {  
+  getAuth,  
+  createUserWithEmailAndPassword,  
+  signInWithEmailAndPassword,  
+  sendPasswordResetEmail,  
+  updateProfile  
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";  
+  
+// Firebase Configuration  
+const firebaseConfig = {  
+  apiKey: "AIzaSyCZjnqcUwxFYULFfDARRzR_xW12vTkr1YA",  
+  authDomain: "playchat-2bbb7.firebaseapp.com",  
+  projectId: "playchat-2bbb7",  
+  storageBucket: "playchat-2bbb7.firebasestorage.app",  
+  messagingSenderId: "853486936203",  
+  appId: "1:853486936203:web:e237134f66cdc42388748e",  
+  measurementId: "G-0S2TMVFYSS"  
+};  
+  
+const app = initializeApp(firebaseConfig);  
+const auth = getAuth(app);  
+  
+const message = document.getElementById("message");  
+  
+function showMessage(text) {  
+  message.textContent = text;  
+}  
+  
+function showSignup() {  
+  document.getElementById("loginPage").classList.add("hidden");  
+  document.getElementById("signupPage").classList.remove("hidden");  
+  showMessage("");  
+}  
+  
+function showLogin() {  
+  document.getElementById("signupPage").classList.add("hidden");  
+  document.getElementById("loginPage").classList.remove("hidden");  
+  showMessage("");  
+}  
+  
+window.showSignup = showSignup;  
+window.showLogin = showLogin;  
+  
+window.togglePassword = (id, btn) => {  
+  const field = document.getElementById(id);  
+  field.type = field.type === "password" ? "text" : "password";  
+  btn.textContent = field.type === "password" ? "Show" : "Hide";  
+};  
+  
+// SIGN UP  
+document.getElementById("signupBtn").onclick = async () => {  
+  const name = document.getElementById("name").value.trim();  
+  const email = document.getElementById("signupEmail").value.trim();  
+  const password = document.getElementById("signupPassword").value;  
+  
+  if (!name || !email || !password) {  
+    showMessage("Please fill all fields.");  
+    return;  
+  }  
+  
+  if (password.length < 6) {  
+    showMessage("Password must be at least 6 characters.");  
+    return;  
+  }  
+  
+  const btn = document.getElementById("signupBtn");  
+  btn.disabled = true;  
+  btn.textContent = "Creating account...";  
+  
+  try {  
+    const result = await createUserWithEmailAndPassword(  
+      auth, email, password  
+    );  
+  
+    await updateProfile(result.user, {  
+      displayName: name  
+    });  
+  
+    showMessage("Account created successfully! 💜");  
+  
+    alert("Welcome to PlayChat, " + name + "!");  
+  
+    showLogin();  
+  
+  } catch (error) {  
+    showMessage(error.message);  
+  } finally {  
+    btn.disabled = false;  
+    btn.textContent = "Create Account →";  
+  }  
+};  
+  
+// LOGIN  
+document.getElementById("loginBtn").onclick = async () => {  
+  const email = document.getElementById("loginEmail").value.trim();  
+  const password = document.getElementById("loginPassword").value;  
+  
+  if (!email || !password) {  
+    showMessage("Enter email and password.");  
+    return;  
+  }  
+  
+  const btn = document.getElementById("loginBtn");  
+  btn.disabled = true;  
+  btn.textContent = "Logging in...";  
+  
+  try {  
+    const result = await signInWithEmailAndPassword(  
+      auth, email, password  
+    );  
+  
+    showMessage("Login successful! 💜");  
+  
+    alert("Welcome back, " +  
+      (result.user.displayName || "Player") + "!");  
+  
+    // Next step: Open PlayChat Home Page here.  
+  
+  } catch (error) {  
+    showMessage(error.message);  
+  } finally {  
+    btn.disabled = false;  
+    btn.textContent = "Login →";  
+  }  
+};  
+  
+// FORGOT PASSWORD  
+document.getElementById("forgotBtn").onclick = async () => {  
+  const email = document.getElementById("loginEmail").value.trim();  
+  
+  if (!email) {  
+    showMessage("First enter your email address.");  
+    return;  
+  }  
+  
+  try {  
+    await sendPasswordResetEmail(auth, email);  
+    showMessage("Password reset email sent! Check your inbox.");  
+  } catch (error) {  
+    showMessage(error.message);  
+  }  
+};  
+  
+</script>  </body>  
+</html>   
